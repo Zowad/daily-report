@@ -76,6 +76,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .dr{background:linear-gradient(#14232F env(safe-area-inset-top,0px),var(--card) 0);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .yt.pt{width:100%}.pt tbody th,.pt tbody td{white-space:normal}.two{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:10px 18px}.two label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600}.yt .two input{width:58px;flex:none}
 .fl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0}.fl span{white-space:nowrap}.two span{text-align:left}
+.dt{max-width:100%}
 </style>
 <script src="jspdf.umd.min.js"></script></head><body>
 <header><h1>Daily Report</h1>
@@ -94,13 +95,13 @@ const G=[["Quran","i",[["qstudy","Study"],["qrec","Recite"]]],["Hadith","i",[["h
 const TY={},LF=[];
 G.forEach(g=>g[2].forEach(c=>{TY[c[0]]=g[1];if(g[1]=="t")LF.push([c[0]+"h","Hr","t",g[0]+" - Hr"],[c[0]+"m","Min","t",g[0]+" - Min"]);else LF.push([c[0],c[1]||"",g[1],c[1]?g[0]+" - "+c[1]:g[0]])}));
 // summary rows: m = d (total days) a (average) s (total); x = manual extra sector
-const rw=(sec,a)=>a.map(([id,l,m,k])=>({sec,id,l,m,k:k||[id],t:TY[(k||[id])[0]]})),xr=(sec,a)=>a.map(([id,l])=>({sec,id,l:sec=="Increment"?"Increment - "+l:l,x:1}));
+const rw=(sec,a)=>a.map(([id,l,m,k])=>({sec,id,l,m,k:k||[id],t:TY[(k||[id])[0]]})),xr=(sec,a)=>a.map(([id,l])=>({sec,id,l,x:1}));
 const U=[...rw("Quran & Hadith",[["qstudy","Quran - Study","da"],["qrec","Quran - Recite","da"],["hadith","Hadith","da"]]),
 ...rw("Literature",[["litI","Total Islamic","s"],["litO","Total Others","s"],["net","Net Total Literature","s",["litI","litO"]]]),
 ...rw("Study & Class",[["study","Study","da"],["cls","Class","s"]]),...rw("Others",[["sleep","Sleep Time","da"],["screen","Screen Time","da"]]),
 ...rw("Salah",[["jamat","Jama’ah","sa"],["kaja","Qaza","s"]]),
 ...rw("Contact",G[6][2].map(c=>[c[0],c[1],"s"])),...rw("Dawah & Company",[["dawah","Dawah","s"],["company","Company","s"]]),
-...xr("Distribution",[["dist","Distribution"]]),...xr("Increment",[["i1","M"],["i2","MC"],["i3","A"],["i4","AC"],["i5","W"],["i6","S"],["i7","F"],["i8","W"]]),...xr("BM",[["bm","BM (date)"]]),...xr("Group Dawah",[["gd","Group Dawah"]]),
+...xr("Distribution",[["dist","Distribution"]]),...xr("Increment",[["i1","Member"],["i2","Member Candidate"],["i3","Associate"],["i4","Associate Candidate"],["i5","Worker"],["i6","Supporter"],["i7","Friend"],["i8","Well Wisher"]]),...xr("BM",[["bm","BM (date)"]]),...xr("Group Dawah",[["gd","Group Dawah"]]),
 ...rw("Newspaper, Exercise, Self-criticize",[["news","Newspaper","s"],["exercise","Exercise","s"],["selfc","Self-criticize","s"]])];
 const R=U.filter(r=>!r.x),US=[...R.filter(r=>r.sec!="Others"),...U.filter(r=>r.x),...R.filter(r=>r.sec=="Others")],hd=(r,i,L=U)=>(!i||L[i-1].sec!=r.sec)&&(r.x||L.filter(x=>x.sec==r.sec).length>1);
 const $=s=>document.querySelector(s),now=new Date();
@@ -159,8 +160,12 @@ $("#app").innerHTML=h+`</tbody><tfoot id="tf"></tfoot></table></div><p class="no
 function foot(){const ym=mk(S.y,S.m),a=k=>agg([ym],{k:[k]}),rr=(l,f)=>`<tr><th class="s1" colspan="2" style="width:100px;min-width:100px">${l}</th>`+G.map(g=>g[1]=="t"?`<td colspan="2">${f(g[2][0][0],"t")}</td>`:g[2].map(c=>`<td>${f(c[0],g[1])}</td>`).join("")).join("")+"</tr>";
 $("#tf").innerHTML=rr("Sum",(k,t)=>t=="t"?fT(a(k).s):fN(a(k).s))+rr("Average",(k,t)=>t=="c"?"":t=="t"?fT(a(k).a):fN(a(k).a))+rr("Total Days",k=>a(k).d)}
 function sum(){const ym=mk(S.y,S.m),M=db.man[ym]||{};
-let h=`${bis("একনজরে মাসিক রিপোর্ট")}<h2>Summary - ${MN[S.m]} ${S.y}</h2><p class="sub">Calculated from the Daily Log. Extra sectors are entered by hand and saved for each month.</p><div class="row"><button class="pri" id="gen">Generate Summary (Custom)</button></div><div class="wrap"><table class="yt"><thead><tr><th style="text-align:left">Item</th><th>Total Days</th><th>Average</th><th>Total</th></tr></thead><tbody>`;
-US.forEach((r,i)=>{if(hd(r,i,US))h+=`<tr class="sec"><th colspan="4">${r.sec}</th></tr>`;const c=r.x?["-","-",inp("x",r.id,r.l,M[r.id])]:cells(r,agg([ym],r));h+=`<tr><th>${r.l}</th><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`});
+let h=`${bis("একনজরে মাসিক রিপোর্ট")}<h2>Summary - ${MN[S.m]} ${S.y}</h2><p class="sub">Calculated from the Daily Log. Extra sectors are entered by hand and saved for each month.</p><div class="row"><button class="pri" id="gen">Generate Summary (Custom)</button></div><div class="wrap"><table class="yt pt"><thead><tr><th style="text-align:left">Item</th><th style="text-align:left">Summary</th></tr></thead><tbody>`;
+US.forEach((r,i)=>{if(hd(r,i,US))h+=`<tr class="sec"><th colspan="2">${r.sec}</th></tr>`;
+if(r.sec=="Contact"||r.sec=="Increment"){if(!i||US[i-1].sec!=r.sec){const g=US.filter(x=>x.sec==r.sec);h+=`<tr><td colspan="2"><div class="two" style="grid-template-rows:repeat(${Math.ceil(g.length/2)},auto)">`+g.map(x=>`<label><span>${x.l}</span>${x.x?inp("x",x.id,"Increment "+x.l,M[x.id]):`<b>${cells(x,agg([ym],x))[2]}</b>`}</label>`).join("")+`</div></td></tr>`}return}
+if(r.x){h+=`<tr><th>${r.l}</th><td style="text-align:left">${inp("x",r.id,r.l,M[r.id])}</td></tr>`;return}
+const c=cells(r,agg([ym],r)),f=[["d","Total days",0],["a","Average per day",1],["s","Total",2]].filter(x=>r.m.includes(x[0]));
+h+=`<tr><th>${r.l}</th><td style="text-align:left">${f.length==1?`<b>${c[f[0][2]]}</b>`:f.map(x=>`<div class="fl">${x[1]} <b>${c[x[2]]}</b></div>`).join("")}</td></tr>`});
 $("#app").innerHTML=h+`</tbody></table></div>`}
 // ---- Android (Capacitor) support ----
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
@@ -177,22 +182,55 @@ function ask(msg,ok){const o=document.createElement("div");o.className="dlg";o.i
 function csv(){const ym=mk(S.y,S.m),n=dim(S.y,S.m),q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[["Date","Day",...LF.map(l=>l[3])].map(q).join(",")];
 for(let d=1;d<=n;d++){const r=(db.log[ym]||{})[d]||{};L.push([d,DN[new Date(S.y,S.m,d).getDay()],...LF.map(l=>r[l[0]]||"")].map(q).join(","))}dl(`report-${ym}.csv`,L.join("\n"))}
 async function pdf(ms){ms.sort();const J=window.jspdf&&window.jspdf.jsPDF;if(!J){$("#st").textContent="PDF library unavailable";return}
-const D=new J({unit:"pt",format:"a4"}),ln=[],mn=id=>ms.reduce((t,y)=>t+(+((db.man[y]||{})[id])||0),0),sd=d=>d.slice(8)+" "+MN[+d.slice(5,7)-1].slice(0,3)+" "+d.slice(2,4),ml=y=>MN[+y.slice(5)-1].slice(0,3)+" "+y.slice(0,4);
+const D=new J({unit:"pt",format:"a4"}),W=595,M=34,E=W-M,FW=E-M;
 D.addFileToVFS("adv.ttf",PF);D.addFont("adv.ttf","Adventor","normal");D.setFont("Adventor","normal");
-US.forEach((r,i)=>{if(hd(r,i,US))ln.push([r.sec]);if(r.x){let v=mn(r.id);if(r.id=="bm"){const b=ms.map(y=>(db.man[y]||{}).bm).filter(Boolean).map(sd);v=b.length?b.slice(0,4).join(", ")+(b.length>4?" +"+(b.length-4):""):"-"}ln.push([r.l,"","",String(v)])}else ln.push([r.l,...cells(r,agg(ms,r))])});
-const W=595,Hh=842,M=44,E=W-M,C=[0,330,430,E],F=c=>D.setFillColor(c),T=c=>D.setTextColor(c),X=(s,x,y,a)=>D.text(s,x,y,a?{align:"right"}:undefined);
+const none=v=>v==="-"?"":String(v);
+const V=(id,j)=>none(cells(row(id),agg(ms,row(id)))[j]); // j: 0 days, 1 average, 2 total
+const X=id=>{const a=ms.map(y=>(db.man[y]||{})[id]).filter(Boolean);
+if(id=="bm"){const b=a.map(d=>d.slice(8)+" "+MN[+d.slice(5,7)-1].slice(0,3)+" "+d.slice(0,4));return b.slice(0,4).join(", ")+(b.length>4?" +"+(b.length-4):"")}
+return a.length?String(a.reduce((t,v)=>t+(+v||0),0)):""};
+const fit=(t,w,size)=>{D.setFontSize(size);while(size>4&&D.getTextWidth(t)>w)D.setFontSize(size-=.25)};
+const bold=(t,x,y,size)=>{D.setFontSize(size);D.setLineWidth(.25);D.text(t,x,y,{renderingMode:"fillThenStroke"})};
+const solid=()=>{D.setLineDashPattern([],0);D.setLineWidth(.6)};
+const field=(label,v,x,y,w,dot=true)=>{let tx=x;if(dot){D.circle(x+2,y-3,1.7,"F");tx=x+8}
+D.setFontSize(8.5);D.text(label,tx,y);const s0=tx+D.getTextWidth(label)+4,s1=x+w-6;
+D.setLineWidth(.5);D.setLineDashPattern([.6,1.8],0);D.line(s0,y+2,s1,y+2);solid();
+if(v){fit(v,s1-s0,9.5);D.text(v,(s0+s1)/2,y-.5,{align:"center"})}};
 await Promise.all([document.fonts.load('700 40px "Aref Ruqaa"',BIS),document.fonts.load('700 20px "Noto Serif Bengali"',"একনজরে মাসিক রিপোর্ট")]).catch(()=>{});
-const K=4,cv=document.createElement("canvas");cv.width=W*K;cv.height=88*K;const g=cv.getContext("2d");g.fillStyle="#14232F";g.fillRect(0,0,cv.width,cv.height);g.textAlign="center";
-g.fillStyle="#E6C77A";g.direction="rtl";g.font=`700 ${30*K}px "Aref Ruqaa",serif`;g.fillText(BIS,W/2*K,52*K);
-g.fillStyle="#DCEFEA";g.direction="ltr";g.font=`700 ${13*K}px "Noto Serif Bengali",serif`;g.fillText("একনজরে মাসিক রিপোর্ট",W/2*K,79*K);
-F("#14232F");D.rect(0,0,W,126,"F");D.addImage(cv.toDataURL("image/png"),"PNG",0,0,W,88);F("#B07D1A");D.rect(0,126,W,3,"F");
-T("#FFFFFF");D.setFontSize(11);X(ms.length==1?MN[+ms[0].slice(5)-1]+" "+ms[0].slice(0,4):ml(ms[0])+" - "+ml(ms[ms.length-1]),M,119);
-T("#9FD5C9");D.setFontSize(8.5);X(ms.length+(ms.length>1?" months selected":" month"),E,119,1);
-let y0=154;if(ms.length>1){T("#5E6E7A");D.setFontSize(8);D.text(D.splitTextToSize("Months: "+ms.map(ml).join(", "),E-M).slice(0,2),M,146);y0=172}
-T("#5E6E7A");D.setFontSize(7.5);X("ITEM",M+8,y0);["TOTAL DAYS","AVERAGE","TOTAL"].forEach((s,j)=>X(s,C[j+1],y0,1));D.setDrawColor("#0E6B5C");D.setLineWidth(1);D.line(M,y0+6,E,y0+6);
-const lh=Math.min(17,(Hh-62-y0-12)/ln.length),fs=Math.min(9,lh-4.5);let z=0;D.setLineWidth(.4);D.setDrawColor("#D9E1E6");
-ln.forEach((c,i)=>{const y=y0+10+lh*(i+1);D.setFontSize(fs);if(c.length==1){z=0;F("#E3F1EE");D.rect(M,y-lh+4,E-M,lh,"F");T("#0E6B5C");X(c[0].toUpperCase(),M+8,y)}else{if(z++%2){F("#F3F7F8");D.rect(M,y-lh+4,E-M,lh,"F")}T("#14232F");X(c[0],M+8,y);c.slice(1).forEach((s,j)=>X(String(s),C[j+1],y,1))}});
-D.line(M,Hh-44,E,Hh-44);T("#5E6E7A");D.setFontSize(7.5);X("Generated "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" - Daily Report",M,Hh-30);X("Page 1 of 1",E,Hh-30,1);
+const K=4,cv=document.createElement("canvas");cv.width=W*K;cv.height=74*K;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.fillStyle="#111";g.textAlign="center";
+g.direction="rtl";g.font=`700 ${19*K}px "Aref Ruqaa",serif`;g.fillText(BIS,W/2*K,28*K);g.direction="ltr";g.font=`700 ${21*K}px "Noto Serif Bengali",serif`;g.fillText("একনজরে মাসিক রিপোর্ট",W/2*K,61*K);
+D.addImage(cv.toDataURL("image/png"),"PNG",0,14,W,74,undefined,"FAST");
+D.setTextColor("#111111");D.setFillColor("#111111");D.setDrawColor("#222222");solid();
+const yrs=[...new Set(ms.map(m=>m.slice(0,4)))],months=ms.map(m=>MN[+m.slice(5)-1]);
+field("Month :",ms.length==1?months[0]:ms.map((m,i)=>months[i].slice(0,3)+(yrs.length>1?" "+m.slice(0,4):"")).join(", "),M,104,FW*.68,false);
+field("Year :",yrs.join(", "),M+FW*.72,104,FW*.28,false);
+// main two-column grid
+const S1=M+FW*.58,LW=S1-M,RW=E-S1,L=M+8,R=S1+8,lw=LW-10,rw_=RW-10;
+let y=116;const block=h=>{D.rect(M,y,LW,h);D.rect(S1,y,RW,h);const t=y;y+=h;return t};
+let t=block(70);bold("Quran",L,t+16,10.5);bold("Hadith",R,t+16,10.5);
+[["qstudy","Study: days",36],["qrec","Recite: days",57]].forEach(([id,l,d])=>{field(l,V(id,0),L,t+d,lw*.56);field("Average",V(id,1),L+lw*.56,t+d,lw*.44)});
+field("Total days",V("hadith",0),R,t+36,rw_);field("Average",V("hadith",1),R,t+57,rw_);
+t=block(140);bold("Literature",L,t+16,10.5);
+field("Total Islamic",V("litI",2),L,t+44,lw);field("Total Others",V("litO",2),L,t+72,lw);field("Net Total Literature",V("net",2),L,t+100,lw);
+bold("Study & Class",R,t+16,10.5);field("Study: days",V("study",0),R,t+35,rw_);field("Average time",V("study",1),R,t+52,rw_);field("Class attendance",V("cls",2),R,t+69,rw_);
+bold("Salah",R,t+89,10.5);field("Jama’ah",V("jamat",2),R,t+108,rw_*.52);field("Average",V("jamat",1),R+rw_*.52,t+108,rw_*.48);field("Qaza",V("kaja",2),R,t+127,rw_);
+t=block(92);bold("Contact",L,t+16,10.5);
+[["member","Member"],["assoc","Associate"],["worker","Worker"],["supp","Supporter"],["friend","Friend"],["brill","Brilliant Student"],["well","Well Wisher"],["mahram","Mahram"]].forEach(([id,l],i)=>{const c=i%3;field(l,V(id,2),L+lw*[0,.33,.60][c],t+37+Math.floor(i/3)*21,lw*[.33,.27,.40][c],false)});
+bold("Dawah & Company",R,t+16,10.5);
+D.setLineDashPattern([2,2],0);D.line(S1,t+27,E,t+27);D.line(S1+RW/2,t+27,S1+RW/2,t+92);solid();
+[["dawah","Dawah"],["company","Company"]].forEach(([id,l],i)=>{const x=S1+i*RW/2;D.setFontSize(9.5);D.text(l,x+RW/4,t+45,{align:"center"});field("Total",V(id,2),x+8,t+72,RW/2-10,false)});
+// tables
+const head=s=>{y+=19;bold(s,M,y-5,10.5)};
+const cell=(x,w,s,center)=>{D.rect(x,y,w,21);if(s){fit(s,w-10,9);D.text(s,center?x+w/2:x+6,y+14,center?{align:"center"}:undefined)}};
+head("Distribution");cell(M,FW*.29,"Distribution");cell(M+FW*.29,FW*.71,X("dist"),true);y+=21;
+head("Increment");const NW=FW*.29,VW=FW*.21;
+[["Member","i1","Worker","i5"],["Member Candidate","i2","Supporter","i6"],["Associate","i3","Friend","i7"],["Associate Candidate","i4","Well Wisher","i8"]].forEach(([a,i,b,j])=>{cell(M,NW,a);cell(M+NW,VW,X(i),true);cell(M+NW+VW,NW,b);cell(M+2*NW+VW,VW,X(j),true);y+=21});
+head("BM");cell(M,FW*.29,"BM (date)");cell(M+FW*.29,FW*.71,X("bm"),true);y+=21;
+head("Miscellaneous");const q=FW/3;
+[["selfc","Self-criticize"],["exercise","Exercise"],["news","Newspaper"]].forEach(([id,l],i)=>field(l,V(id,2),M+i*q,y+12,q));
+field("Group Dawah",X("gd"),M,y+32,q);y+=38;
+head("Others");[["sleep","Sleep Time"],["screen","Screen Time"]].forEach(([id,l],i)=>{const yy=y+12+i*20;field(l+": days",V(id,0),M,yy,FW*.5);field("Average",V(id,1),M+FW*.5,yy,FW*.5)});
+D.setFontSize(7.5);D.setTextColor("#666666");D.text("Generated "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" - Daily Report",M,820);
 await dl(`summary-${ms[0]}${ms.length>1?"_to_"+ms[ms.length-1]:""}.pdf`,D.output("blob"))}
 function pick(){const sel=new Set([mk(S.y,S.m)]);let py=S.y;const o=document.createElement("div");o.className="dlg";
 o.innerHTML=`<div role="dialog" aria-label="Select months"><h3 style="margin:0 0 10px">Select months</h3><div class="row c"><button data-y="-1" aria-label="Previous year">‹</button><b id="py"></b><button data-y="1" aria-label="Next year">›</button></div><div class="mg" id="mg"></div><p class="note" id="pn"></p><div class="row"><button data-x="0">Cancel</button><button class="pri" id="ex">Export PDF</button></div></div>`;document.body.appendChild(o);
