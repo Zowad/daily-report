@@ -74,6 +74,8 @@ tfoot .s1{z-index:3}
 /* Android: keep content out from under the status bar */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#14232F;z-index:10}
 .dr{background:linear-gradient(#14232F env(safe-area-inset-top,0px),var(--card) 0);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.yt.pt{width:100%}.pt tbody th,.pt tbody td{white-space:normal}.two{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:10px 18px}.two label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:600}.yt .two input{width:58px;flex:none}
+.fl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0}.fl span{white-space:nowrap}.two span{text-align:left}
 </style>
 <script src="jspdf.umd.min.js"></script></head><body>
 <header><h1>Daily Report</h1>
@@ -95,12 +97,12 @@ G.forEach(g=>g[2].forEach(c=>{TY[c[0]]=g[1];if(g[1]=="t")LF.push([c[0]+"h","Hr",
 const rw=(sec,a)=>a.map(([id,l,m,k])=>({sec,id,l,m,k:k||[id],t:TY[(k||[id])[0]]})),xr=(sec,a)=>a.map(([id,l])=>({sec,id,l:sec=="Increment"?"Increment - "+l:l,x:1}));
 const U=[...rw("Quran & Hadith",[["qstudy","Quran - Study","da"],["qrec","Quran - Recite","da"],["hadith","Hadith","da"]]),
 ...rw("Literature",[["litI","Total Islamic","s"],["litO","Total Others","s"],["net","Net Total Literature","s",["litI","litO"]]]),
-...rw("Study",[["study","Study","da"],["sleep","Sleep Time","da"],["screen","Screen Time","da"]]),
-...rw("Class",[["cls","Class","s"]]),...rw("Salah",[["jamat","Jama’ah","sa"],["kaja","Qaza","s"]]),
+...rw("Study & Class",[["study","Study","da"],["cls","Class","s"]]),...rw("Others",[["sleep","Sleep Time","da"],["screen","Screen Time","da"]]),
+...rw("Salah",[["jamat","Jama’ah","sa"],["kaja","Qaza","s"]]),
 ...rw("Contact",G[6][2].map(c=>[c[0],c[1],"s"])),...rw("Dawah & Company",[["dawah","Dawah","s"],["company","Company","s"]]),
 ...xr("Distribution",[["dist","Distribution"]]),...xr("Increment",[["i1","M"],["i2","MC"],["i3","A"],["i4","AC"],["i5","W"],["i6","S"],["i7","F"],["i8","W"]]),...xr("BM",[["bm","BM (date)"]]),...xr("Group Dawah",[["gd","Group Dawah"]]),
 ...rw("Newspaper, Exercise, Self-criticize",[["news","Newspaper","s"],["exercise","Exercise","s"],["selfc","Self-criticize","s"]])];
-const R=U.filter(r=>!r.x),US=[...R,...U.filter(r=>r.x)],hd=(r,i,L=U)=>(!i||L[i-1].sec!=r.sec)&&(r.x||L.filter(x=>x.sec==r.sec).length>1);
+const R=U.filter(r=>!r.x),US=[...R.filter(r=>r.sec!="Others"),...U.filter(r=>r.x),...R.filter(r=>r.sec=="Others")],hd=(r,i,L=U)=>(!i||L[i-1].sec!=r.sec)&&(r.x||L.filter(x=>x.sec==r.sec).length>1);
 const $=s=>document.querySelector(s),now=new Date();
 let db={log:{},plan:{},man:{}},S={y:now.getFullYear(),m:now.getMonth(),v:"dash"},mem=false;
 try{const o=JSON.parse(localStorage.getItem(LS));if(o&&typeof o=="object")db=Object.assign(db,o);const p=JSON.parse(localStorage.getItem(LS+"-ui")||"{}");if(p.v)S.v=p.v}catch(e){mem=true}
@@ -142,12 +144,13 @@ h+=`<h3>Daily chart</h3><div class="row"><select id="cs" aria-label="Chart secto
 $("#app").innerHTML=h}
 const inp=(a,id,l,v,x)=>`<input class="${x||(id=="bm"?"dt":"in")}" ${id=="bm"?'type="date"':'inputmode="numeric"'} data-${a}="${id}" value="${v||""}" aria-label="${l}">`;
 function plan(){const ym=mk(S.y,S.m),pl=db.plan[ym]||{},ti=r=>inp("p",r.id+"h",r.l+" hours",pl[r.id+"h"],"tm")+" h "+inp("p",r.id+"m",r.l+" minutes",pl[r.id+"m"],"tm")+" min";
-let h=`${bis("মাসিক পরিকল্পনা")}<h2>Planning - ${MN[S.m]} ${S.y}</h2><p class="sub">Set the ideal value for each item. Each month keeps its own plan.</p><div class="wrap"><table class="yt"><thead><tr><th style="text-align:left">Item</th><th style="text-align:left">Ideal</th></tr></thead><tbody>`;
-const L=U.filter(r=>!["sleep","screen","cls"].includes(r.id));L.forEach((r,i)=>{if((!i||L[i-1].sec!=r.sec)&&(r.x||L.filter(x=>x.sec==r.sec).length>1))h+=`<tr class="sec"><th colspan="2">${r.sec}</th></tr>`;let c;
-if(r.id=="jamat")c="Five daily Salah with Jama’ah — consistently, InshaAllah.";else if(r.id=="kaja")c="Not a single Qaza throughout this month, InshaAllah.";
-else if(r.id=="net")c=`<span class="nu"><b id="pnet">${(+pl.litI||0)+(+pl.litO||0)||"-"}</b> · auto-calculated (Islamic + Others)</span>`;else if(r.m=="da")c=`Total days in month ${inp("p",r.id+"_d",r.l+" total days",pl[r.id+"_d"])} &nbsp; Average per day ${r.t=="t"?ti(r):inp("p",r.id,r.l+" average",pl[r.id])}`;
+let h=`${bis("মাসিক পরিকল্পনা")}<h2>Planning - ${MN[S.m]} ${S.y}</h2><p class="sub">Set the ideal value for each item. Each month keeps its own plan.</p><div class="wrap"><table class="yt pt"><thead><tr><th style="text-align:left">Item</th><th style="text-align:left">Ideal</th></tr></thead><tbody>`;
+const L=U.filter(r=>!["sleep","screen"].includes(r.id));L.forEach((r,i)=>{if((!i||L[i-1].sec!=r.sec)&&(r.x||L.filter(x=>x.sec==r.sec).length>1))h+=`<tr class="sec"><th colspan="2">${r.sec}</th></tr>`;let c;
+if(r.sec=="Contact"||r.sec=="Increment"){if(!i||L[i-1].sec!=r.sec){const g=L.filter(x=>x.sec==r.sec);h+=`<tr><td colspan="2"><div class="two" style="grid-template-rows:repeat(${Math.ceil(g.length/2)},auto)">`+g.map(x=>`<label><span>${x.l.replace("Increment - ","")}</span>${inp("p",x.id,x.l,pl[x.id])}</label>`).join("")+`</div></td></tr>`}return}
+if(r.id=="cls")c=`<div class="fl">Total days ${inp("p","cls_d","Class total days",pl.cls_d)}</div><div class="fl">Total attendance ${inp("p","cls","Class total attendance",pl.cls)}</div>`;else if(r.id=="jamat")c="Five daily Salah with Jama’ah — consistently, InshaAllah.";else if(r.id=="kaja")c="Not a single Qaza throughout this month, InshaAllah.";
+else if(r.id=="net")c=`<span class="nu"><b id="pnet">${(+pl.litI||0)+(+pl.litO||0)||"-"}</b> · auto-calculated (Islamic + Others)</span>`;else if(r.m=="da")c=`<div class="fl">Total days in month ${inp("p",r.id+"_d",r.l+" total days",pl[r.id+"_d"])}</div><div class="fl">Average per day <span>${r.t=="t"?ti(r):inp("p",r.id,r.l+" average",pl[r.id])}</span></div>`;
 else c=r.t=="t"?ti(r):inp("p",r.id,r.l,pl[r.id]);
-h+=`<tr><th>${r.l}</th><td style="text-align:left">${c}</td></tr>`});
+h+=`<tr><th>${r.id=="cls"?"Class attendance":r.l}</th><td style="text-align:left">${c}</td></tr>`});
 $("#app").innerHTML=h+`</tbody></table></div>`}
 function log(){const ym=mk(S.y,S.m),n=dim(S.y,S.m),cur=S.y==now.getFullYear()&&S.m==now.getMonth();
 let h=`<h2>${MN[S.m]} ${S.y}</h2><p class="sub">Type directly into any cell. Totals update instantly and save automatically.</p><div class="wrap"><table><thead><tr><th class="s1" rowspan="2">Date</th><th class="s2" rowspan="2">Day</th>`+G.map(g=>`<th colspan="${g[1]=="t"?2:g[2].length}" rowspan="${g[1]!="t"&&g[2].length==1?2:1}">${g[0]}</th>`).join("")+`</tr><tr>`+G.filter(g=>g[1]=="t"||g[2].length>1).map(g=>g[1]=="t"?"<th>Hr</th><th>Min</th>":g[2].map(c=>`<th>${c[1]}</th>`).join("")).join("")+`</tr></thead><tbody>`;
